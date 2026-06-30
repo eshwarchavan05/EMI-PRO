@@ -1,6 +1,7 @@
 // EMI Calculation
 export function calculateEMI(principal, annualRate, tenureMonths) {
-  if (!principal || !annualRate || !tenureMonths) return 0;
+  // 0% is a valid rate (no-cost EMI) - only bail out on missing/negative input
+  if (!principal || !tenureMonths || annualRate === '' || annualRate == null || annualRate < 0) return 0;
   const r = annualRate / 12 / 100;
   if (r === 0) return principal / tenureMonths;
   return (principal * r * Math.pow(1 + r, tenureMonths)) / (Math.pow(1 + r, tenureMonths) - 1);
