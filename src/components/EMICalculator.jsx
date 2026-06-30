@@ -77,9 +77,9 @@ export function EMICalculator({ emi: hook }) {
             type="number"
             className={`input-field pl-8 ${errors.rate ? 'border-red-400 focus:ring-red-400' : ''}`}
             value={rate}
-            onChange={e => { setRate(parseFloat(e.target.value) || ''); validate('rate', e.target.value); }}
+            onChange={e => { const v = parseFloat(e.target.value); setRate(isNaN(v) ? '' : v); validate('rate', e.target.value); }}
             placeholder="10.5"
-            min="0.1"
+            min="0"
             max="50"
             step="0.1"
           />
