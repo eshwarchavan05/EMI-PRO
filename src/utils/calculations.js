@@ -48,36 +48,30 @@ export function generateSchedule(principal, annualRate, tenureMonths) {
 }
 
 // Calculate prepayment impact
+// Simulates month by month so the final (partial) EMI and a prepayment that
+// closes the loan outright are both counted correctly.
 export function calculatePrepayment(principal, annualRate, tenureMonths, extraPayment, prepayMonth) {
   const r = annualRate / 12 / 100;
   const emi = calculateEMI(principal, annualRate, tenureMonths);
-  let balance = principal;
-
-  // Simulate to prepayMonth
-  for (let i = 1; i < prepayMonth; i++) {
-    const interest = balance * r;
-    balance -= (emi - interest);
-  }
-  balance = Math.max(0, balance - extraPayment);
-
-  // Recalculate remaining months
-  if (balance <= 0) return { monthsSaved: tenureMonths - prepayMonth + 1, interestSaved: 0, newMonths: prepayMonth - 1 };
-
-  let newMonths = prepayMonth - 1;
-  let bal = balance;
-  while (bal > 1) {
-    const interest = bal * r;
-    bal -= (emi - interest);
-    newMonths++;
-    if (newMonths > tenureMonths * 2) break;
-  }
-
   const originalInterest = emi * tenureMonths - principal;
-  const newInterest = emi * newMonths - principal + extraPayment;
-  const interestSaved = originalInterest - Math.max(0, newInterest);
-  const monthsSaved = tenureMonths - newMonths;
 
-  return { monthsSaved: Math.max(0, monthsSaved), interestSaved: Math.max(0, interestSaved), newMonths };
+  let balance = principal;
+  let interestPaid = 0;
+  let month = 0;
+
+  while (balance > 0.5 && month < tenureMonths) {
+    month++;
+    const interest = balance * r;
+    interestPaid += interest;
+    balance -= Math.min(emi - interest, balance);
+    if (month === prepayMonth) balance = Math.max(0, balance - extraPayment);
+  }
+
+  return {
+    monthsSaved: Math.max(0, tenureMonths - month),
+    interestSaved: Math.max(0, originalInterest - interestPaid),
+    newMonths: month,
+  };
 }
 
 // Loan eligibility

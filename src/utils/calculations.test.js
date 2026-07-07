@@ -57,3 +57,18 @@ describe('helpers', () => {
     expect(formatCurrency(12000000, true)).toBe('₹1.20Cr');
   });
 });
+
+describe('calculatePrepayment edge cases', () => {
+  it('counts interest saved when the prepayment closes the loan', () => {
+    const r = calculatePrepayment(500000, 10, 60, 1000000, 6);
+    expect(r.newMonths).toBe(6);
+    expect(r.monthsSaved).toBe(54);
+    expect(r.interestSaved).toBeGreaterThan(0);
+  });
+
+  it('no prepayment means nothing saved', () => {
+    const r = calculatePrepayment(500000, 10, 60, 0, 6);
+    expect(r.monthsSaved).toBe(0);
+    expect(Math.round(r.interestSaved)).toBe(0);
+  });
+});
