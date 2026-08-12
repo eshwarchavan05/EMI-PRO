@@ -72,3 +72,12 @@ describe('calculatePrepayment edge cases', () => {
     expect(Math.round(r.interestSaved)).toBe(0);
   });
 });
+
+describe('schedule totals', () => {
+  it('principal column sums to the loan amount', () => {
+    for (const [p, rate, n] of [[500000, 9, 36], [1234567, 8.65, 240], [99999, 0, 7]]) {
+      const sum = generateSchedule(p, rate, n).reduce((a, row) => a + row.principalPaid, 0);
+      expect(sum).toBe(p);
+    }
+  });
+});

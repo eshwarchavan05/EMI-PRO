@@ -32,13 +32,15 @@ export function generateSchedule(principal, annualRate, tenureMonths) {
 
   for (let month = 1; month <= tenureMonths; month++) {
     const interestPaid = balance * r;
-    const principalPaid = emi - interestPaid;
+    // last month clears whatever is left so the principal column adds up exactly
+    const principalPaid = month === tenureMonths ? balance : emi - interestPaid;
+    const prevRounded = Math.round(balance);
     balance = Math.max(0, balance - principalPaid);
 
     schedule.push({
       month,
-      emi: Math.round(emi),
-      principalPaid: Math.round(principalPaid),
+      emi: Math.round(principalPaid + interestPaid),
+      principalPaid: prevRounded - Math.round(balance),
       interestPaid: Math.round(interestPaid),
       balance: Math.round(balance),
     });
