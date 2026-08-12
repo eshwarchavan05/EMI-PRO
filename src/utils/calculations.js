@@ -84,7 +84,7 @@ export function calculateEligibility(monthlySalary, existingEMI) {
   const assumedRate = 10; // 10% p.a.
   const r = assumedRate / 12 / 100;
   const eligibleLoan = safeEMI * (Math.pow(1 + r, maxTenure) - 1) / (r * Math.pow(1 + r, maxTenure));
-  const dti = ((existingEMI / monthlySalary) * 100).toFixed(1);
+  const dti = monthlySalary > 0 ? ((existingEMI / monthlySalary) * 100).toFixed(1) : 0;
 
   return {
     safeEMI: Math.max(0, safeEMI),

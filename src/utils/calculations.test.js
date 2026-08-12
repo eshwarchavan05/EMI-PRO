@@ -81,3 +81,11 @@ describe('schedule totals', () => {
     }
   });
 });
+
+describe('calculateEligibility edge cases', () => {
+  it('does not return NaN for zero salary', () => {
+    const r = calculateEligibility(0, 5000);
+    expect(r.dti).toBe(0);
+    expect(r.eligibleLoan).toBe(0);
+  });
+});
