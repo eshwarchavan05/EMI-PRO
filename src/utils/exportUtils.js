@@ -1,7 +1,10 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
-import { formatCurrency, formatNumber } from '../utils/calculations';
+import { formatNumber } from '../utils/calculations';
+
+// jsPDF's built-in fonts have no ₹ glyph (it prints as a stray character), so spell it out
+const pdfMoney = (n) => `Rs. ${formatNumber(n || 0)}`;
 
 export function exportPDF({ amount, rate, tenure, tenureUnit, emi, totalInt, totalPay, schedule }) {
   const doc = new jsPDF();
@@ -28,12 +31,12 @@ export function exportPDF({ amount, rate, tenure, tenureUnit, emi, totalInt, tot
     startY: 64,
     head: [['Parameter', 'Value']],
     body: [
-      ['Loan Amount', formatCurrency(amount)],
+      ['Loan Amount', pdfMoney(amount)],
       ['Annual Interest Rate', `${rate}%`],
       ['Loan Tenure', `${tenure} ${tenureUnit}`],
-      ['Monthly EMI', formatCurrency(emi)],
-      ['Total Interest', formatCurrency(totalInt)],
-      ['Total Payment', formatCurrency(totalPay)],
+      ['Monthly EMI', pdfMoney(emi)],
+      ['Total Interest', pdfMoney(totalInt)],
+      ['Total Payment', pdfMoney(totalPay)],
       ['Interest %', `${((totalInt / totalPay) * 100).toFixed(1)}%`],
     ],
     styles: { fontSize: 10, cellPadding: 4 },
@@ -52,10 +55,10 @@ export function exportPDF({ amount, rate, tenure, tenureUnit, emi, totalInt, tot
     head: [['Month', 'EMI', 'Principal', 'Interest', 'Balance']],
     body: schedule.slice(0, 24).map(r => [
       r.month,
-      formatCurrency(r.emi),
-      formatCurrency(r.principalPaid),
-      formatCurrency(r.interestPaid),
-      formatCurrency(r.balance),
+      pdfMoney(r.emi),
+      pdfMoney(r.principalPaid),
+      pdfMoney(r.interestPaid),
+      pdfMoney(r.balance),
     ]),
     styles: { fontSize: 8.5, cellPadding: 3 },
     headStyles: { fillColor: [79, 70, 229], textColor: 255, fontStyle: 'bold' },
