@@ -15,7 +15,9 @@ import { Footer }               from './components/Footer';
 import { useTheme }             from './hooks/useTheme';
 import { useEMI }               from './hooks/useEMI';
 import { useHistory }           from './hooks/useHistory';
-import { exportPDF, exportExcel } from './utils/exportUtils';
+
+// jsPDF + xlsx are ~1 MB, so they're only fetched when someone exports
+const loadExporters = () => import('./utils/exportUtils');
 
 const TABS = [
   { id: 'calculator',   label: 'Calculator' },
@@ -119,8 +121,8 @@ export default function App() {
                   </div>
                   <ExportButtons
                     disabled={!emi.isValid}
-                    onExportPDF={() => exportPDF(exportData)}
-                    onExportExcel={() => exportExcel(exportData)}
+                    onExportPDF={() => loadExporters().then(m => m.exportPDF(exportData))}
+                    onExportExcel={() => loadExporters().then(m => m.exportExcel(exportData))}
                   />
                 </div>
               )}
