@@ -1,9 +1,21 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { calculateEMI, generateSchedule, toMonths } from '../utils/calculations';
 
 const DEFAULT = { amount: 1000000, rate: 10, tenure: 5, tenureUnit: 'years' };
 
-export function useEMI(initial = DEFAULT) {
+// ?amount=2500000&rate=8.5&tenure=20&unit=years makes a calculation shareable
+function fromURL() {
+  const p = new URLSearchParams(window.location.search);
+  const num = (k) => (p.has(k) && !isNaN(parseFloat(p.get(k))) ? parseFloat(p.get(k)) : undefined);
+  return {
+    amount: num('amount') ?? DEFAULT.amount,
+    rate: num('rate') ?? DEFAULT.rate,
+    tenure: num('tenure') ?? DEFAULT.tenure,
+    tenureUnit: p.get('unit') === 'months' ? 'months' : DEFAULT.tenureUnit,
+  };
+}
+
+export function useEMI(initial = fromURL()) {
   const [amount, setAmount]         = useState(initial.amount);
   const [rate, setRate]             = useState(initial.rate);
   const [tenure, setTenure]         = useState(initial.tenure);
@@ -11,6 +23,11 @@ export function useEMI(initial = DEFAULT) {
   const [errors, setErrors]         = useState({});
 
   const tenureMonths = toMonths(tenure, tenureUnit);
+
+  useEffect(() => {
+    const p = new URLSearchParams({ amount, rate, tenure, unit: tenureUnit });
+    window.history.replaceState(null, '', `${window.location.pathname}?${p}`);
+  }, [amount, rate, tenure, tenureUnit]);
 
   const validate = (field, value) => {
     const n = parseFloat(value);
