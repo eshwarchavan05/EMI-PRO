@@ -7,6 +7,15 @@ import { TOOLTIPS } from '../data/presets';
 export function EMICalculator({ emi: hook }) {
   const { amount, setAmount, rate, setRate, tenure, setTenure, tenureUnit, setTenureUnit, errors, validate } = hook;
 
+  // switching 5 "years" to months should give 60, not 5 months
+  const switchUnit = (u) => {
+    if (u === tenureUnit) return;
+    if (tenure > 0) {
+      setTenure(u === 'months' ? Math.round(tenure * 12) : Math.round((tenure / 12) * 10) / 10);
+    }
+    setTenureUnit(u);
+  };
+
   const handlePreset = (preset) => {
     setAmount(preset.amount);
     setRate(preset.rate);
@@ -108,7 +117,7 @@ export function EMICalculator({ emi: hook }) {
             {['years', 'months'].map(u => (
               <button
                 key={u}
-                onClick={() => setTenureUnit(u)}
+                onClick={() => switchUnit(u)}
                 className={tenureUnit === u ? 'btn-segment-active' : 'btn-segment'}
               >
                 {u}
