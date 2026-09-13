@@ -7,6 +7,9 @@ import { TOOLTIPS } from '../data/presets';
 export function EMICalculator({ emi: hook }) {
   const { amount, setAmount, rate, setRate, tenure, setTenure, tenureUnit, setTenureUnit, errors, validate } = hook;
 
+  // buttons set known-good values, so clear any error left from typing
+  const setValid = (field, setter) => (value) => { setter(value); validate(field, String(value)); };
+
   // switching 5 "years" to months should give 60, not 5 months
   const switchUnit = (u) => {
     if (u === tenureUnit) return;
@@ -17,9 +20,9 @@ export function EMICalculator({ emi: hook }) {
   };
 
   const handlePreset = (preset) => {
-    setAmount(preset.amount);
-    setRate(preset.rate);
-    setTenure(preset.tenure);
+    setValid('amount', setAmount)(preset.amount);
+    setValid('rate', setRate)(preset.rate);
+    setValid('tenure', setTenure)(preset.tenure);
     setTenureUnit(preset.tenureUnit);
   };
 
@@ -66,7 +69,7 @@ export function EMICalculator({ emi: hook }) {
           {[100000, 500000, 1000000, 5000000].map(v => (
             <button
               key={v}
-              onClick={() => setAmount(v)}
+              onClick={() => setValid('amount', setAmount)(v)}
               className="btn-chip"
             >
               ₹{v >= 100000 ? `${v / 100000}L` : v}
