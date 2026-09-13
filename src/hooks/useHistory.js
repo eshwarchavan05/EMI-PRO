@@ -25,7 +25,11 @@ export function useHistory() {
 
   const save = useCallback((entry) => {
     setHistory(prev => {
-      const updated = [{ ...entry, id: generateId(), savedAt: new Date().toISOString() }, ...prev].slice(0, MAX_HISTORY);
+      // saving the same loan twice just moves it to the top
+      const same = (h) => h.amount === entry.amount && h.rate === entry.rate &&
+        h.tenure === entry.tenure && h.tenureUnit === entry.tenureUnit;
+      const rest = prev.filter(h => !same(h));
+      const updated = [{ ...entry, id: generateId(), savedAt: new Date().toISOString() }, ...rest].slice(0, MAX_HISTORY);
       persist(updated);
       return updated;
     });
