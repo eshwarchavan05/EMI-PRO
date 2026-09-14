@@ -89,3 +89,9 @@ describe('calculateEligibility edge cases', () => {
     expect(r.eligibleLoan).toBe(0);
   });
 });
+
+describe('formatCurrency negatives', () => {
+  it('compacts negative amounts too', () => {
+    expect(formatCurrency(-250000, true)).toBe('-₹2.50L');
+  });
+});

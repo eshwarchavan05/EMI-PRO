@@ -10,8 +10,11 @@ export function calculateEMI(principal, annualRate, tenureMonths) {
 // Format currency (Indian format)
 export function formatCurrency(amount, compact = false) {
   if (isNaN(amount) || amount === null || amount === undefined) return '₹0';
-  if (compact && amount >= 10000000) return `₹${(amount / 10000000).toFixed(2)}Cr`;
-  if (compact && amount >= 100000) return `₹${(amount / 100000).toFixed(2)}L`;
+  // compare on the absolute value so negative differences also get L / Cr
+  const sign = amount < 0 ? '-' : '';
+  const abs = Math.abs(amount);
+  if (compact && abs >= 10000000) return `${sign}₹${(abs / 10000000).toFixed(2)}Cr`;
+  if (compact && abs >= 100000) return `${sign}₹${(abs / 100000).toFixed(2)}L`;
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
