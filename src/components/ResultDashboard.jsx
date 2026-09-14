@@ -23,20 +23,22 @@ export function ResultDashboard({ emi, totalInt, totalPay, amount, tenureMonths,
 
   const handleCopy = () => {
     const text = `EMI Pro Results\nMonthly EMI: ${formatCurrency(emi)}\nTotal Interest: ${formatCurrency(totalInt)}\nTotal Payment: ${formatCurrency(totalPay)}`;
-    navigator.clipboard.writeText(text).then(() => {
+    navigator.clipboard?.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    });
+    }).catch(() => {});
   };
 
   const handleShare = () => {
     const text = `Loan Summary (EMI Pro)\nEMI: ${formatCurrency(emi)}/month\nInterest: ${formatCurrency(totalInt)}\nTotal: ${formatCurrency(totalPay)}\n\n${window.location.href}`;
     if (navigator.share) {
-      navigator.share({ title: 'EMI Pro Results', text });
+      // rejects with AbortError when the user just closes the share sheet
+      navigator.share({ title: 'EMI Pro Results', text }).catch(() => {});
     } else {
-      navigator.clipboard.writeText(text);
-      setShared(true);
-      setTimeout(() => setShared(false), 2000);
+      navigator.clipboard?.writeText(text).then(() => {
+        setShared(true);
+        setTimeout(() => setShared(false), 2000);
+      }).catch(() => {});
     }
   };
 
