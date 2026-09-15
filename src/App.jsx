@@ -78,10 +78,26 @@ export default function App() {
 
         <div ref={calcRef} className="max-w-6xl mx-auto px-4 sm:px-6 pb-20 pt-8 sm:pt-10">
           {/* Tab navigation */}
-          <nav className="flex gap-0 border-b border-zinc-200 dark:border-zinc-800 mb-10 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+          <nav
+            role="tablist"
+            aria-label="Calculator sections"
+            onKeyDown={e => {
+              // arrow keys move between tabs
+              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+              const i = TABS.findIndex(t => t.id === activeTab);
+              const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+              setActiveTab(next.id);
+              document.getElementById(`tab-${next.id}`)?.focus();
+            }}
+            className="flex gap-0 border-b border-zinc-200 dark:border-zinc-800 mb-10 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0"
+          >
             {TABS.map(tab => (
               <button
                 key={tab.id}
+                id={`tab-${tab.id}`}
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                tabIndex={activeTab === tab.id ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
                   activeTab === tab.id ? 'tab-active' : 'tab-inactive'
