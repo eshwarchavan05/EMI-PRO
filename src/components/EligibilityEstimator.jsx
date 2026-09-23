@@ -5,11 +5,13 @@ import { calculateEligibility, formatCurrency } from '../utils/calculations';
 export function EligibilityEstimator() {
   const [salary, setSalary]     = useState(80000);
   const [existing, setExisting] = useState(10000);
+  const [rate, setRate]         = useState(10);
+  const [years, setYears]       = useState(20);
 
   const result = useMemo(() => {
     if (!salary) return null;
-    return calculateEligibility(salary, existing || 0);
-  }, [salary, existing]);
+    return calculateEligibility(salary, existing || 0, rate || 0, years || 20);
+  }, [salary, existing, rate, years]);
 
   const dtiStatus = result
     ? result.dti < 30 ? 'Healthy'
@@ -53,6 +55,16 @@ export function EligibilityEstimator() {
           />
           <p className="text-2xs text-zinc-400 mt-1.5">Sum of all current loan payments</p>
         </div>
+        <div>
+          <label className="label">Expected rate (% p.a.)</label>
+          <input type="number" className="input-field" value={rate} min={0} step="0.1"
+            onChange={e => setRate(parseFloat(e.target.value) || 0)} />
+        </div>
+        <div>
+          <label className="label">Tenure (years)</label>
+          <input type="number" className="input-field" value={years} min={1} max={30}
+            onChange={e => setYears(Math.min(30, parseInt(e.target.value, 10) || 0))} />
+        </div>
       </div>
 
       {result && (
@@ -61,7 +73,7 @@ export function EligibilityEstimator() {
             <div className="kpi-primary">
               <div className="kpi-label">Eligible loan</div>
               <div className="kpi-value">{formatCurrency(result.eligibleLoan)}</div>
-              <div className="text-xs text-zinc-500 mt-1.5">at 10% · 20 years</div>
+              <div className="text-xs text-zinc-500 mt-1.5">at {rate}% · {years || 20} years</div>
             </div>
             <div className="kpi-secondary">
               <div className="kpi-label">Safe EMI limit</div>

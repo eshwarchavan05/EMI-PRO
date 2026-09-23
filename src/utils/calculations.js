@@ -80,13 +80,14 @@ export function calculatePrepayment(principal, annualRate, tenureMonths, extraPa
 }
 
 // Loan eligibility
-export function calculateEligibility(monthlySalary, existingEMI) {
+export function calculateEligibility(monthlySalary, existingEMI, assumedRate = 10, tenureYears = 20) {
   const foir = 0.50; // Fixed Obligation to Income Ratio
   const safeEMI = monthlySalary * foir - existingEMI;
-  const maxTenure = 240; // 20 years
-  const assumedRate = 10; // 10% p.a.
+  const maxTenure = tenureYears * 12;
   const r = assumedRate / 12 / 100;
-  const eligibleLoan = safeEMI * (Math.pow(1 + r, maxTenure) - 1) / (r * Math.pow(1 + r, maxTenure));
+  const eligibleLoan = r === 0
+    ? safeEMI * maxTenure
+    : safeEMI * (Math.pow(1 + r, maxTenure) - 1) / (r * Math.pow(1 + r, maxTenure));
   const dti = monthlySalary > 0 ? ((existingEMI / monthlySalary) * 100).toFixed(1) : 0;
 
   return {
