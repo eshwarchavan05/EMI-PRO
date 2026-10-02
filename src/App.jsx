@@ -74,7 +74,9 @@ export default function App() {
       <Navbar dark={dark} toggleTheme={toggleTheme} />
 
       <main>
-        <Hero onStart={handleStart} />
+        <div className="no-print">
+          <Hero onStart={handleStart} />
+        </div>
 
         <div ref={calcRef} className="max-w-6xl mx-auto px-4 sm:px-6 pb-20 pt-8 sm:pt-10">
           {/* Tab navigation */}

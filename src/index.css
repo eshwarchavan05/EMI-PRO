@@ -287,3 +287,18 @@ input[type='range']::-moz-range-thumb {
   background: #fafafa;
   border-color: #18181b;
 }
+
+/* Printing the page gives just the calculation */
+@media print {
+  nav, footer, button, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .card, .kpi-primary, .kpi-secondary {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}
