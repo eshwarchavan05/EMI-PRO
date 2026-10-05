@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, Share2, Bookmark } from 'lucide-react';
-import { formatCurrency } from '../utils/calculations';
+import { formatCurrency, addMonths, formatDate } from '../utils/calculations';
 import { Tooltip } from './Tooltip';
 import { TOOLTIPS } from '../data/presets';
 
@@ -66,7 +66,7 @@ export function ResultDashboard({ emi, totalInt, totalPay, amount, tenureMonths,
         <KPICard
           label="Monthly EMI"
           value={formatCurrency(emi)}
-          sub={`${tenureMonths} installments`}
+          sub={`${tenureMonths} installments · last in ${formatDate(addMonths(new Date(), tenureMonths))}`}
           variant="primary"
           tooltip={TOOLTIPS.emi}
         />
