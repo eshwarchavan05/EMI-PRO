@@ -19,6 +19,9 @@ A professional fintech web application for loan planning, EMI calculation, and f
 - 📋 **Copy & Share** – One-click result sharing
 - 🌙 **Dark Mode** – Persisted across sessions
 - 💬 **Tooltips** – Educational explanations for financial terms
+- 🔗 **Shareable links** – Inputs are kept in the URL (`?amount=2500000&rate=8.5&tenure=20&unit=years`)
+- 0️⃣ **No-cost EMI** – 0% interest loans are supported
+- 🖨️ **Print-friendly** – Printing the page keeps only the results
 
 ## Tech Stack
 
@@ -31,6 +34,7 @@ A professional fintech web application for loan planning, EMI calculation, and f
 | jsPDF + autotable | 2 |
 | XLSX | 0.18 |
 | Lucide React | 0.363 |
+| Vitest | 1 |
 
 ## Getting Started
 
@@ -46,6 +50,9 @@ npm run build
 
 # Preview production build
 npm run preview
+
+# Run the calculation tests
+npm test
 ```
 
 ## Deploy to Vercel
